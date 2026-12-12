@@ -1,4 +1,5 @@
  
+ 
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -7,76 +8,63 @@
 <title>SohbetX</title>
 <style>
 body {
-background:#100d18;
-color:white;
-font-family:Arial,sans-serif;
-padding:16px;
-text-align:center;
+  background:#100d18;
+  color:white;
+  font-family:Arial,sans-serif;
+  text-align:center;
+  padding:16px;
 }
 h1 {color:#a855f7;}
-.banner {
-background:linear-gradient(135deg,#9333ea,#39136b);
-padding:25px;
-border-radius:22px;
+.card {
+  background:#241c32;
+  padding:20px;
+  border-radius:24px;
+  margin-bottom:15px;
+}
+button,input {
+  box-sizing:border-box;
+  width:100%;
+  padding:15px;
+  border:0;
+  border-radius:15px;
+  margin:6px 0;
+  font-size:16px;
 }
 button {
-background:#9333ea;
-color:white;
-border:0;
-padding:15px 20px;
-border-radius:25px;
-font-size:16px;
-margin:5px;
+  background:#9333ea;
+  color:white;
 }
-video {
-width:100%;
-background:black;
-border-radius:20px;
-min-height:220px;
-}
-nav {
-background:#241c32;
-padding:18px;
-border-radius:15px;
-margin-top:25px;
-}
+.red {background:#dc2626;}
 </style>
 </head>
 <body>
 <h1>SohbetX 💜</h1>
-<div class="banner">
-<h2>Yeni insanlarla tanış!</h2>
-<p>Görüntülü sohbet</p>
-<button onclick="startCamera()">📹 Kamerayı Aç</button>
+<p>Yeni insanlarla tanış!</p>
+
+<div class="card">
+<h2>📹 Görüntülü Sohbet</h2>
+<p>Arkadaşınla aynı özel oda kodunu kullan.</p>
+<input id="room" placeholder="Özel oda kodu" maxlength="80">
+<button onclick="join()">Görüşmeye Katıl</button>
+<button class="red" onclick="leave()">Görüşmeyi Kapat</button>
+<p id="status">Bağlantı bekleniyor</p>
 </div>
-<h2>Görüntülü Sohbet</h2>
-<video id="camera" autoplay playsinline muted></video>
-<p id="status">Kamera kapalı</p>
-<button onclick="startCamera()">📹 Başlat</button>
-<button style="background:#dc2626" onclick="stopCamera()">📞 Kapat</button>
-<nav>🏠 Ana Sayfa · 📹 Kamera · 💬 Mesajlar</nav>
+
 <script>
-let stream;
-async function startCamera(){
-if(stream)return;
-try{
-stream=await navigator.mediaDevices.getUserMedia({
-video:{facingMode:"user"},
-audio:false
-});
-document.getElementById("camera").srcObject=stream;
-document.getElementById("status").textContent="🟢 Kamera açık";
-}catch(e){
-document.getElementById("status").textContent="Kamera hatası: "+e.message;
+function join() {
+  const room = document.getElementById("room").value.trim();
+  if(room.length < 12) {
+    alert("En az 12 karakterli özel bir oda kodu yaz.");
+    return;
+  }
+  const url = "https://meet.jit.si/SohbetX-" + encodeURIComponent(room);
+  window.open(url, "_blank", "noopener,noreferrer");
+  document.getElementById("status").textContent =
+    "Görüşme ayrı sekmede açılıyor.";
 }
-}
-function stopCamera(){
-if(stream){
-stream.getTracks().forEach(t=>t.stop());
-stream=null;
-}
-document.getElementById("camera").srcObject=null;
-document.getElementById("status").textContent="Kamera kapalı";
+function leave() {
+  document.getElementById("status").textContent =
+    "Görüşmeyi açtığın sekmeden kapatabilirsin.";
 }
 </script>
 </body>
