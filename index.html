@@ -1,81 +1,108 @@
  
-  <!DOCTYPE html>
+  
+<!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SohbetX</title>
+<script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <style>
-body {
-background:#100d18;
-color:white;
-font-family:Arial,sans-serif;
-text-align:center;
-padding:16px;
-}
-h1 {color:#a855f7;}
-.card {
-background:#241c32;
-padding:20px;
-border-radius:22px;
-}
-input,button {
-width:100%;
-box-sizing:border-box;
-padding:15px;
-margin:8px 0;
-border:0;
-border-radius:15px;
-font-size:16px;
-}
-button {
-background:#9333ea;
-color:white;
-}
-.red {background:#dc2626;}
-iframe {
-width:100%;
-height:450px;
-border:0;
-border-radius:15px;
-}
+body{background:#100d18;color:white;font-family:Arial;text-align:center;padding:16px}
+h1{color:#a855f7}
+.card{background:#241c32;padding:18px;border-radius:22px}
+video{width:100%;min-height:150px;background:black;border-radius:18px;margin:6px 0}
+button,input{width:100%;box-sizing:border-box;padding:15px;border:0;border-radius:15px;margin:6px 0;font-size:16px}
+button{background:#9333ea;color:white}
+.red{background:#dc2626}
 </style>
 </head>
 <body>
 <h1>SohbetX 💜</h1>
-<p>Yeni insanlarla tanış!</p>
+<p>Görüntülü arkadaşlık</p>
 <div class="card">
-<h2>📹 Görüntülü Sohbet</h2>
-<input id="room" placeholder="Özel oda kodu">
-<button onclick="createRoom()">Oda Kodu Oluştur</button>
-<button onclick="join()">Görüşmeye Katıl</button>
-<button class="red" onclick="leave()">Görüşmeyi Kapat</button>
-<p id="status">Bağlantı bekleniyor</p>
-<div id="meeting"></div>
+<video id="remote" autoplay playsinline></video>
+<video id="local" autoplay playsinline muted></video>
+<p id="status">Henüz bağlanmadı</p>
+<button onclick="start()">Kamera ve Mikrofonu Aç</button>
+<p>Senin bağlantı kodun</p>
+<input id="myid" readonly>
+<button onclick="copyId()">Kodumu Kopyala</button>
+<input id="friend" placeholder="Arkadaşının bağlantı kodu">
+<button onclick="connect()">📹 Görüntülü Ara</button>
+<button class="red" onclick="stop()">Görüşmeyi Bitir</button>
 </div>
 <script>
-const room=document.getElementById("room");
-room.value=localStorage.getItem("room")||"";
-function createRoom(){
-room.value=crypto.randomUUID();
-localStorage.setItem("room",room.value);
-}
-function join(){
-const code=room.value.trim();
-if(code.length<12){
-alert("En az 12 karakterli oda kodu gir.");
+let peer,stream,call;
+const el=id=>document.getElementById(id);
+function status(s){el("status").textContent=s;}
+async function start(){
+if(peer)return;
+try{
+stream=await navigator.mediaDevices.getUserMedia({video:true,audio:true});
+el("local").srcObject=stream;
+peer=new Peer();
+peer.on("open",id=>{
+el("myid").value=id;
+status("Bağlantı hazır");
+});
+peer.on("call",incoming=>{
+if(call||!confirm("Gelen görüntülü aramayı kabul ediyor musun?")){
+incoming.close();
 return;
 }
-localStorage.setItem("room",code);
-const frame=document.createElement("iframe");
-frame.allow="camera; microphone; fullscreen; display-capture";
-frame.src="https://meet.jit.si/SohbetX-"+encodeURIComponent(code);
-document.getElementById("meeting").replaceChildren(frame);
-document.getElementById("status").textContent="Görüşme yükleniyor...";
+incoming.answer(stream);
+setup(incoming);
+});
+peer.on("error",e=>status("Bağlantı hatası: "+e.type));
+}catch(e){
+stop();
+status("Hata: "+e.message);
 }
-function leave(){
-document.getElementById("meeting").replaceChildren();
-document.getElementById("status").textContent="Görüşme kapatıldı";
+}
+function setup(c){
+call=c;
+c.on("stream",s=>{
+el("remote").srcObject=s;
+status("Görüşme başladı");
+});
+c.on("close",()=>{
+call=null;
+el("remote").srcObject=null;
+status("Görüşme kapandı");
+});
+c.on("error",()=>status("Görüşme hatası"));
+}
+function connect(){
+if(!peer||!peer.open||!stream){
+alert("Önce kamerayı aç ve bağlantıyı bekle.");
+return;
+}
+if(call)return;
+const id=el("friend").value.trim();
+if(!id||id===peer.id)return;
+setup(peer.call(id,stream));
+status("Aranıyor...");
+}
+async function copyId(){
+if(el("myid").value){
+try{
+await navigator.clipboard.writeText(el("myid").value);
+status("Kod kopyalandı");
+}catch(e){status("Kodu elle kopyala");}
+}
+}
+function stop(){
+if(call)call.close();
+if(peer)peer.destroy();
+if(stream)stream.getTracks().forEach(t=>t.stop());
+call=null;
+peer=null;
+stream=null;
+el("local").srcObject=null;
+el("remote").srcObject=null;
+el("myid").value="";
+status("Görüşme bitirildi");
 }
 </script>
 </body>
