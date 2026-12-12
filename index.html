@@ -1,6 +1,5 @@
  
- 
-<!DOCTYPE html>
+  <!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
@@ -8,63 +7,75 @@
 <title>SohbetX</title>
 <style>
 body {
-  background:#100d18;
-  color:white;
-  font-family:Arial,sans-serif;
-  text-align:center;
-  padding:16px;
+background:#100d18;
+color:white;
+font-family:Arial,sans-serif;
+text-align:center;
+padding:16px;
 }
 h1 {color:#a855f7;}
 .card {
-  background:#241c32;
-  padding:20px;
-  border-radius:24px;
-  margin-bottom:15px;
+background:#241c32;
+padding:20px;
+border-radius:22px;
 }
-button,input {
-  box-sizing:border-box;
-  width:100%;
-  padding:15px;
-  border:0;
-  border-radius:15px;
-  margin:6px 0;
-  font-size:16px;
+input,button {
+width:100%;
+box-sizing:border-box;
+padding:15px;
+margin:8px 0;
+border:0;
+border-radius:15px;
+font-size:16px;
 }
 button {
-  background:#9333ea;
-  color:white;
+background:#9333ea;
+color:white;
 }
 .red {background:#dc2626;}
+iframe {
+width:100%;
+height:450px;
+border:0;
+border-radius:15px;
+}
 </style>
 </head>
 <body>
 <h1>SohbetX 💜</h1>
 <p>Yeni insanlarla tanış!</p>
-
 <div class="card">
 <h2>📹 Görüntülü Sohbet</h2>
-<p>Arkadaşınla aynı özel oda kodunu kullan.</p>
-<input id="room" placeholder="Özel oda kodu" maxlength="80">
+<input id="room" placeholder="Özel oda kodu">
+<button onclick="createRoom()">Oda Kodu Oluştur</button>
 <button onclick="join()">Görüşmeye Katıl</button>
 <button class="red" onclick="leave()">Görüşmeyi Kapat</button>
 <p id="status">Bağlantı bekleniyor</p>
+<div id="meeting"></div>
 </div>
-
 <script>
-function join() {
-  const room = document.getElementById("room").value.trim();
-  if(room.length < 12) {
-    alert("En az 12 karakterli özel bir oda kodu yaz.");
-    return;
-  }
-  const url = "https://meet.jit.si/SohbetX-" + encodeURIComponent(room);
-  window.open(url, "_blank", "noopener,noreferrer");
-  document.getElementById("status").textContent =
-    "Görüşme ayrı sekmede açılıyor.";
+const room=document.getElementById("room");
+room.value=localStorage.getItem("room")||"";
+function createRoom(){
+room.value=crypto.randomUUID();
+localStorage.setItem("room",room.value);
 }
-function leave() {
-  document.getElementById("status").textContent =
-    "Görüşmeyi açtığın sekmeden kapatabilirsin.";
+function join(){
+const code=room.value.trim();
+if(code.length<12){
+alert("En az 12 karakterli oda kodu gir.");
+return;
+}
+localStorage.setItem("room",code);
+const frame=document.createElement("iframe");
+frame.allow="camera; microphone; fullscreen; display-capture";
+frame.src="https://meet.jit.si/SohbetX-"+encodeURIComponent(code);
+document.getElementById("meeting").replaceChildren(frame);
+document.getElementById("status").textContent="Görüşme yükleniyor...";
+}
+function leave(){
+document.getElementById("meeting").replaceChildren();
+document.getElementById("status").textContent="Görüşme kapatıldı";
 }
 </script>
 </body>
