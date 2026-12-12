@@ -1,0 +1,83 @@
+ 
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SohbetX</title>
+<style>
+body {
+background:#100d18;
+color:white;
+font-family:Arial,sans-serif;
+padding:16px;
+text-align:center;
+}
+h1 {color:#a855f7;}
+.banner {
+background:linear-gradient(135deg,#9333ea,#39136b);
+padding:25px;
+border-radius:22px;
+}
+button {
+background:#9333ea;
+color:white;
+border:0;
+padding:15px 20px;
+border-radius:25px;
+font-size:16px;
+margin:5px;
+}
+video {
+width:100%;
+background:black;
+border-radius:20px;
+min-height:220px;
+}
+nav {
+background:#241c32;
+padding:18px;
+border-radius:15px;
+margin-top:25px;
+}
+</style>
+</head>
+<body>
+<h1>SohbetX 💜</h1>
+<div class="banner">
+<h2>Yeni insanlarla tanış!</h2>
+<p>Görüntülü sohbet</p>
+<button onclick="startCamera()">📹 Kamerayı Aç</button>
+</div>
+<h2>Görüntülü Sohbet</h2>
+<video id="camera" autoplay playsinline muted></video>
+<p id="status">Kamera kapalı</p>
+<button onclick="startCamera()">📹 Başlat</button>
+<button style="background:#dc2626" onclick="stopCamera()">📞 Kapat</button>
+<nav>🏠 Ana Sayfa · 📹 Kamera · 💬 Mesajlar</nav>
+<script>
+let stream;
+async function startCamera(){
+if(stream)return;
+try{
+stream=await navigator.mediaDevices.getUserMedia({
+video:{facingMode:"user"},
+audio:false
+});
+document.getElementById("camera").srcObject=stream;
+document.getElementById("status").textContent="🟢 Kamera açık";
+}catch(e){
+document.getElementById("status").textContent="Kamera hatası: "+e.message;
+}
+}
+function stopCamera(){
+if(stream){
+stream.getTracks().forEach(t=>t.stop());
+stream=null;
+}
+document.getElementById("camera").srcObject=null;
+document.getElementById("status").textContent="Kamera kapalı";
+}
+</script>
+</body>
+</html>
